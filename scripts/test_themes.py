@@ -92,6 +92,25 @@ class ThemeValidationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_and_convert_archive(make_zip(files))
 
+    def test_deduplicates_identical_xmcl_assets(self):
+        gif_bytes = b'GIF89a\x01\x00\x01\x00\x00\x00\x00;'
+        theme = {
+            **BASE_THEME,
+            'assets': {
+                'backgroundImage': {'url': 'http://launcher/theme-media/anim.gif', 'type': 'image', 'mimeType': 'image/gif'},
+                'backgroundImageLight': {'url': 'http://launcher/theme-media/anim.gif', 'type': 'image', 'mimeType': 'image/gif'},
+            },
+        }
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr('theme.json', json.dumps(theme))
+            zf.writestr('assets/anim.gif', gif_bytes)
+            zf.writestr('assets/anim.gif', gif_bytes)
+        xtheme, report = validate_and_convert_archive(buf.getvalue())
+        self.assertEqual(report['assetCount'], 1)
+        with zipfile.ZipFile(io.BytesIO(xtheme)) as zf:
+            self.assertEqual(zf.namelist().count('assets/anim.gif'), 1)
+
     def test_issue_parser(self):
         body = """### Theme ID (slug)
 

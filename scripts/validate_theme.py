@@ -197,12 +197,6 @@ def normalize_archive_entries(entries):
                 if any(name == 'theme.json' for _, name in unwrapped):
                     filtered = unwrapped
 
-    seen = set()
-    for _, name in filtered:
-        lower = name.lower()
-        require(lower not in seen, f'duplicate archive path: {name}')
-        seen.add(lower)
-
     return filtered
 
 
@@ -270,6 +264,7 @@ def validate_and_convert_archive(data):
 
         total_uncompressed = 0
         raw_files = {}
+        seen_lower = {}
         for info, rel_path in normalized:
             mode = stat.S_IFMT(info.external_attr >> 16)
             require(mode in (0, stat.S_IFREG) and not (info.external_attr & 0x10),
@@ -284,6 +279,12 @@ def validate_and_convert_archive(data):
             with archive.open(info) as fp:
                 content = fp.read(MAX_UNCOMPRESSED_BYTES + 1)
             require(len(content) == info.file_size, f'corrupted entry size: {rel_path}')
+            lower = rel_path.lower()
+            if lower in seen_lower:
+                existing_path = seen_lower[lower]
+                require(raw_files[existing_path] == content, f'conflicting duplicate archive path: {rel_path}')
+                continue
+            seen_lower[lower] = rel_path
             raw_files[rel_path] = content
 
     require('theme.json' in raw_files, 'archive must contain theme.json')
