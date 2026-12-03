@@ -70,20 +70,43 @@ def is_allowed_url(url):
 def download_url(url, limit, token=None):
     require(is_allowed_url(url), f'URL host not allowed (upload files directly to GitHub Issue): {url}')
     headers = {'User-Agent': 'theme-xmcl-bot/1.0'}
-    if token and urllib.parse.urlparse(url).hostname == 'github.com':
-        headers['Authorization'] = f'Bearer {token}'
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = response.read(limit + 1)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read(limit + 1)
+    except Exception:
+        if not token:
+            raise
+        headers['Authorization'] = f'Bearer {token}'
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read(limit + 1)
     require(len(data) <= limit, f'downloaded file exceeds size limit: {url}')
     require(len(data) > 0, f'downloaded file is empty: {url}')
     return data
 
 
-def parse_submission(body):
+def next_version(themes_dir, theme_id):
+    if themes_dir is None or not themes_dir.is_dir():
+        return '1.0.0'
+    prefix = f'{theme_id}@'
+    patch = 0
+    found = False
+    for entry in themes_dir.iterdir():
+        if entry.is_dir() and entry.name.startswith(prefix):
+            ver = entry.name[len(prefix):]
+            if VERSION_RE.fullmatch(ver):
+                parts = [int(p) for p in ver.split('.')]
+                if parts[0] == 1 and parts[1] == 0:
+                    patch = max(patch, parts[2])
+                    found = True
+    return f'1.0.{patch + 1}' if found else '1.0.0'
+
+
+def parse_submission(body, themes_dir=None):
     sections = parse_issue_sections(body)
     theme_id = clean_field(sections.get('theme id (slug)'))
-    version = clean_field(sections.get('version'))
+    version = clean_field(sections.get('version')) or next_version(themes_dir, theme_id)
     name = clean_field(sections.get('theme name'))
     author = clean_field(sections.get('author'))
     description = ' '.join(clean_field(sections.get('description')).split())
@@ -97,10 +120,11 @@ def parse_submission(body):
         'name': name,
         'author': author,
         'description': description,
-        'license': license_name,
         'tags': tags,
         'withdrawn': False,
     }
+    if license_name:
+        meta['license'] = license_name
     require(SLUG_RE.fullmatch(theme_id), 'Theme ID must use lowercase letters, numbers, and hyphens')
     require(VERSION_RE.fullmatch(version), 'Version must follow major.minor.patch format')
     validate_entry_metadata(meta)
@@ -129,7 +153,7 @@ def main():
     body = args.issue_body_file.read_text(encoding='utf-8')
     token = os.environ.get('GITHUB_TOKEN')
 
-    meta, archive_url, preview_urls = parse_submission(body)
+    meta, archive_url, preview_urls = parse_submission(body, themes_dir=args.themes_dir)
     slug_version = f"{meta['id']}@{meta['version']}"
     target_dir = args.themes_dir / slug_version
     require(not target_dir.exists(), f'theme release already exists: {slug_version}')

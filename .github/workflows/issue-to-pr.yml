@@ -2,7 +2,7 @@ name: Issue to Theme PR
 
 on:
   issues:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, labeled]
 
 permissions:
   contents: write
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   process-submission:
-    if: contains(github.event.issue.labels.*.name, 'theme-submission')
+    if: contains(github.event.issue.labels.*.name, 'theme-submission') || startsWith(github.event.issue.title, '[Theme]') || contains(github.event.issue.body, '### Theme Archive (.zip)')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +117,6 @@ jobs:
           - **ID:** `{meta['id']}`
           - **Version:** `{meta['version']}`
           - **Author:** {meta['author']}
-          - **License:** {meta['license']}
           - **Tags:** {', '.join(meta['tags'])}
           - **Description:** {meta['description']}
 

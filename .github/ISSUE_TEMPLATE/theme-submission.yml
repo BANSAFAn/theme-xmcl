@@ -27,15 +27,6 @@ body:
       required: true
 
   - type: input
-    id: version
-    attributes:
-      label: Version
-      description: Semantic version in `major.minor.patch` format (e.g. `1.0.0`).
-      placeholder: 1.0.0
-    validations:
-      required: true
-
-  - type: input
     id: name
     attributes:
       label: Theme Name
@@ -59,15 +50,6 @@ body:
       label: Description
       description: Short description of the theme, its palette, and included media (max 500 characters).
       placeholder: Retro neon theme with animated background and ambient music.
-    validations:
-      required: true
-
-  - type: input
-    id: license
-    attributes:
-      label: License
-      description: Redistribution license for the theme and all included assets (e.g. `MIT`, `CC-BY-4.0`, `CC0-1.0`).
-      placeholder: MIT
     validations:
       required: true
 
@@ -104,7 +86,7 @@ body:
       label: Submission Checklist
       description: Please confirm all requirements before submitting.
       options:
-        - label: I own or have the legal right to redistribute this theme and all included assets (images, audio, video, fonts) under the stated license.
+        - label: I own or have the legal right to redistribute this theme and all included assets (images, audio, video, fonts).
           required: true
         - label: My screenshots do not contain any personal or sensitive information.
           required: true

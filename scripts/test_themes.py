@@ -97,10 +97,6 @@ class ThemeValidationTests(unittest.TestCase):
 
 vice-city
 
-### Version
-
-1.0.0
-
 ### Theme Name
 
 Vice City
@@ -113,10 +109,6 @@ BANSAFAn
 
 Retro neon theme with music.
 
-### License
-
-MIT
-
 ### Tags
 
 dark, neon, music
@@ -127,7 +119,7 @@ dark, neon, music
 
 ### Preview Screenshots
 
-![preview](https://github.com/user-attachments/assets/abc-123)
+<img width="1872" height="1080" src="https://github.com/user-attachments/assets/abc-123" />
 
 ### Submission Checklist
 
@@ -137,6 +129,8 @@ dark, neon, music
 """
         meta, archive_url, preview_urls = parse_submission(body)
         self.assertEqual(meta['id'], 'vice-city')
+        self.assertEqual(meta['version'], '1.0.0')
+        self.assertNotIn('license', meta)
         self.assertEqual(meta['tags'], ['dark', 'neon', 'music'])
         self.assertEqual(archive_url, 'https://github.com/user-attachments/files/12345/vice-city.zip')
         self.assertEqual(preview_urls, ['https://github.com/user-attachments/assets/abc-123'])

@@ -410,9 +410,12 @@ def validate_and_normalize_preview(data):
 
 
 def validate_entry_metadata(meta):
-    expected_keys = {'id', 'version', 'name', 'author', 'description', 'license', 'tags', 'withdrawn'}
-    require(meta.keys() == expected_keys, 'unexpected entry metadata fields')
-    limits = {'id': 64, 'version': 32, 'name': 80, 'author': 80, 'description': 500, 'license': 80}
+    required_keys = {'id', 'version', 'name', 'author', 'description', 'tags', 'withdrawn'}
+    allowed_keys = required_keys | {'license'}
+    require(required_keys <= meta.keys() and meta.keys() <= allowed_keys, 'unexpected entry metadata fields')
+    limits = {'id': 64, 'version': 32, 'name': 80, 'author': 80, 'description': 500}
+    if 'license' in meta:
+        limits['license'] = 80
     for key, limit in limits.items():
         value = meta[key]
         require(isinstance(value, str) and 0 < len(value) <= limit and value == value.strip() and value.isprintable(),

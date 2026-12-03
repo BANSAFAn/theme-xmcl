@@ -5,7 +5,7 @@ Official community theme repository integrated with [xmcl-page](https://xmcl.app
 ## How to Submit a Theme
 
 1. Open a new [Theme Submission Issue](https://github.com/BANSAFAn/theme-xmcl/issues/new?template=theme-submission.yml).
-2. Fill in the theme metadata (`id`, `version`, `name`, `author`, `description`, `license`, `tags`).
+2. Fill in the theme metadata (`id`, `name`, `author`, `description`, `tags`).
 3. Upload your theme archive as a `.zip` file containing:
    - `theme.json` (required)
    - `theme.css` (optional, max 1 MiB, no external URLs or `@import`)
