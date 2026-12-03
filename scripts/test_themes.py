@@ -59,7 +59,7 @@ class ThemeValidationTests(unittest.TestCase):
         }
         raw_zip = make_zip({
             'my-theme/theme.json': json.dumps(theme),
-            'my-theme/theme.css': 'body { color: #fff; }',
+            'my-theme/theme.css': "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');\nbody { color: #fff; }",
             'my-theme/assets/bg.png': png_bytes,
             'my-theme/assets/anim.gif': gif_bytes,
             'my-theme/assets/song.mp3': mp3_bytes,

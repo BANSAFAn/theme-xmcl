@@ -61,14 +61,28 @@ ALLOWED_MEDIA_BY_EXT = {
     '.otf': 'font',
 }
 
+ALLOWED_CSS_URL_PREFIXES = (
+    'http://launcher/theme-media/',
+    'https://fonts.googleapis.com/',
+    'https://fonts.gstatic.com/',
+)
+
 FORBIDDEN_CSS_PATTERNS = [
-    re.compile(r'@import\b', re.IGNORECASE),
     re.compile(r'javascript\s*:', re.IGNORECASE),
     re.compile(r'expression\s*\(', re.IGNORECASE),
     re.compile(r'behavior\s*:', re.IGNORECASE),
     re.compile(r'-moz-binding\s*:', re.IGNORECASE),
-    re.compile(r'url\s*\(\s*[\'"]?\s*(?:https?:)?//(?!launcher/theme-media/)', re.IGNORECASE),
 ]
+
+CSS_IMPORT_RE = re.compile(
+    r'@import\s+(?:url\(\s*[\'"]?([^\'"\)\s]+)[\'"]?\s*\)|[\'"]([^\'"]+)[\'"])',
+    re.IGNORECASE,
+)
+
+CSS_REMOTE_URL_RE = re.compile(
+    r'url\s*\(\s*[\'"]?\s*((?:https?:)?//[^\'"\)\s]+)',
+    re.IGNORECASE,
+)
 
 FORBIDDEN_COLOR_PATTERNS = [
     re.compile(r'url\s*\(', re.IGNORECASE),
@@ -247,7 +261,15 @@ def validate_theme_css(data):
     except UnicodeDecodeError as exc:
         raise ValueError('theme.css must be valid UTF-8') from exc
     for pattern in FORBIDDEN_CSS_PATTERNS:
-        require(not pattern.search(text), 'theme.css contains forbidden directive or remote URL')
+        require(not pattern.search(text), 'theme.css contains forbidden directive')
+    for match in CSS_IMPORT_RE.finditer(text):
+        target = (match.group(1) or match.group(2) or '').strip()
+        require(target.startswith(ALLOWED_CSS_URL_PREFIXES),
+                f'theme.css @import only allows Google Fonts: {target}')
+    for match in CSS_REMOTE_URL_RE.finditer(text):
+        target = match.group(1).strip()
+        require(target.startswith(ALLOWED_CSS_URL_PREFIXES),
+                f'theme.css remote URL not allowed: {target}')
     return text.encode('utf-8')
 
 
