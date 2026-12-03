@@ -1,0 +1,157 @@
+name: Issue to Theme PR
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  process-submission:
+    if: contains(github.event.issue.labels.*.name, 'theme-submission')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install --no-cache-dir Pillow
+
+      - name: Install ClamAV
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo freshclam || true
+
+      - name: Write issue body
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          mkdir -p /tmp/theme-work
+          printf '%s' "$ISSUE_BODY" > /tmp/theme-work/issue.md
+
+      - name: Parse, validate, and convert archive to .xtheme
+        id: convert
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          OUTPUT=$(python -B scripts/parse_issue.py \
+            --issue-body-file /tmp/theme-work/issue.md \
+            --themes-dir themes \
+            --staging-dir /tmp/theme-work/staging \
+            --report-file /tmp/theme-work/report.json 2>&1)
+          CODE=$?
+          echo "$OUTPUT"
+          if [ $CODE -ne 0 ]; then
+            printf '%s' "$OUTPUT" > /tmp/theme-work/error.txt
+            exit $CODE
+          fi
+
+      - name: Scan submission with ClamAV
+        id: clamav
+        run: |
+          set +e
+          ENTRY_DIR=$(python -c "import json; print(json.load(open('/tmp/theme-work/report.json'))['entryDir'])")
+          OUTPUT=$(clamscan --recursive --infected --no-summary /tmp/theme-work/staging "$ENTRY_DIR" 2>&1)
+          CODE=$?
+          echo "$OUTPUT"
+          if [ $CODE -ne 0 ]; then
+            printf 'ClamAV malware scan failed:\n%s' "$OUTPUT" > /tmp/theme-work/error.txt
+            exit $CODE
+          fi
+
+      - name: Validate full registry
+        run: |
+          set +e
+          OUTPUT=$(python -B scripts/build_registry.py --check --repo "${{ github.repository }}" --branch "${{ github.event.repository.default_branch }}" 2>&1)
+          CODE=$?
+          echo "$OUTPUT"
+          if [ $CODE -ne 0 ]; then
+            printf '%s' "$OUTPUT" > /tmp/theme-work/error.txt
+            exit $CODE
+          fi
+
+      - name: Create Pull Request
+        id: create_pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          SLUG_VERSION=$(python -c "import json; print(json.load(open('/tmp/theme-work/report.json'))['slugVersion'])")
+          ENTRY_DIR=$(python -c "import json; print(json.load(open('/tmp/theme-work/report.json'))['entryDir'])")
+          THEME_NAME=$(python -c "import json; print(json.load(open('/tmp/theme-work/report.json'))['meta']['name'])")
+          BRANCH_NAME="theme/${SLUG_VERSION//@/-}-issue-${ISSUE_NUMBER}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH_NAME"
+          git add "$ENTRY_DIR"
+          git commit -m "feat(theme): add ${SLUG_VERSION}"
+          git push --force origin "$BRANCH_NAME"
+
+          python - <<'PY' > /tmp/theme-work/pr_body.md
+          import json, os, textwrap
+          report = json.load(open('/tmp/theme-work/report.json'))
+          meta = report['meta']
+          arch = report['archive']
+          files = '\n'.join(f'- `{f}`' for f in arch['files'])
+          media = ', '.join(arch['mediaTypes']) if arch['mediaTypes'] else 'colors-only'
+          issue = os.environ['ISSUE_NUMBER']
+          body = textwrap.dedent(f"""\
+          ## Theme Submission: {meta['name']} (`{report['slugVersion']}`)
+
+          Closes #{issue}
+
+          ### Metadata
+          - **ID:** `{meta['id']}`
+          - **Version:** `{meta['version']}`
+          - **Author:** {meta['author']}
+          - **License:** {meta['license']}
+          - **Tags:** {', '.join(meta['tags'])}
+          - **Description:** {meta['description']}
+
+          ### Package Verification
+          - **Format:** Converted `.zip` -> `.xtheme` (`{arch['ui']}` v{arch['formatVersion']})
+          - **Size:** {arch['bytes']} bytes
+          - **SHA-256:** `{arch['sha256']}`
+          - **Media types:** {media}
+          - **Custom CSS:** {'Yes' if arch['hasCustomCss'] else 'No'}
+          - **ClamAV scan:** Passed
+          - **Files in `.xtheme`:**
+          """) + files + '\n'
+          print(body)
+          PY
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH_NAME" --state open --json url --jq '.[0].url')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "feat(theme): add ${THEME_NAME} (${SLUG_VERSION})" --body-file /tmp/theme-work/pr_body.md
+            PR_URL="$EXISTING_PR"
+          else
+            PR_URL=$(gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH_NAME" --title "feat(theme): add ${THEME_NAME} (${SLUG_VERSION})" --body-file /tmp/theme-work/pr_body.md)
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --body "Your theme submission passed validation and malware scanning! A Pull Request has been created for review: ${PR_URL}"
+
+      - name: Report validation failure on issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -f /tmp/theme-work/error.txt ]; then
+            ERR=$(tail -c 3500 /tmp/theme-work/error.txt)
+          else
+            ERR="Workflow failed. Please check the Actions run log for details."
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body "$(printf 'Theme submission validation failed:\n\n```\n%s\n```\n\nPlease fix the issue above and edit this issue to re-run the check.' "$ERR")"

@@ -1,0 +1,112 @@
+name: Submit Theme
+description: Submit a community theme for XMCL Launcher
+title: "[Theme] "
+labels:
+  - theme-submission
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Community Theme Submission
+
+        Submit your XMCL theme here. Once submitted, our automated CI pipeline will:
+        1. Scan your archive and preview images for viruses and malware.
+        2. Validate `theme.json`, optional `theme.css`, and `assets/` media files (images, GIFs, audio, video, fonts).
+        3. Convert your `.zip` archive into a verified `.xtheme` package.
+        4. Open a Pull Request for maintainer review.
+
+        > **Note:** GitHub Issues does not allow uploading `.xtheme` directly. Rename or pack your theme as a `.zip` file and drag-and-drop it into the **Theme Archive** field below.
+
+  - type: input
+    id: theme_id
+    attributes:
+      label: Theme ID (slug)
+      description: Lowercase letters, numbers, and hyphens only (e.g. `vice-city`, `nord-dark`).
+      placeholder: vice-city
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Semantic version in `major.minor.patch` format (e.g. `1.0.0`).
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: Theme Name
+      description: Display name shown in the XMCL theme catalog (max 80 characters).
+      placeholder: Vice City
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author
+      description: Creator name or GitHub handle (max 80 characters).
+      placeholder: YourName
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Short description of the theme, its palette, and included media (max 500 characters).
+      placeholder: Retro neon theme with animated background and ambient music.
+    validations:
+      required: true
+
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: Redistribution license for the theme and all included assets (e.g. `MIT`, `CC-BY-4.0`, `CC0-1.0`).
+      placeholder: MIT
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Comma-separated lowercase tags (1 to 8 tags, e.g. `dark, neon, animated, music`).
+      placeholder: dark, neon, music
+    validations:
+      required: true
+
+  - type: textarea
+    id: archive
+    attributes:
+      label: Theme Archive (.zip)
+      description: Drag and drop your `.zip` file here (or paste a direct GitHub attachment link). Must contain `theme.json`, optional `theme.css`, and optional `assets/` folder with media files. Max 50 MB.
+      placeholder: Drag and drop your theme .zip file here...
+    validations:
+      required: true
+
+  - type: textarea
+    id: previews
+    attributes:
+      label: Preview Screenshots
+      description: Drag and drop 1 to 5 screenshots of the theme in XMCL Launcher (PNG, JPEG, or WebP). The first image will be used as the main catalog cover.
+      placeholder: Drag and drop your screenshot(s) here...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Submission Checklist
+      description: Please confirm all requirements before submitting.
+      options:
+        - label: I own or have the legal right to redistribute this theme and all included assets (images, audio, video, fonts) under the stated license.
+          required: true
+        - label: My screenshots do not contain any personal or sensitive information.
+          required: true
+        - label: I understand that the archive will be scanned for malware and automatically converted from `.zip` to `.xtheme`.
+          required: true
