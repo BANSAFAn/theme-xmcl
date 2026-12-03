@@ -2,5 +2,38 @@
   "schemaVersion": 1,
   "repository": "BANSAFAn/theme-xmcl",
   "branch": "main",
-  "themes": []
+  "themes": [
+    {
+      "id": "vicy-city",
+      "version": "1.0.0",
+      "name": "Vice City",
+      "author": "Baneronetwo",
+      "description": "XMCL CSS Style (Vicy)",
+      "tags": [
+        "dark",
+        "neon"
+      ],
+      "ui": "keystone",
+      "formatVersion": 1,
+      "bytes": 1769562,
+      "sha256": "f57abda5b4fa612c7bc97b2cec88d132f483cbc2973b817ef588e135c927e1a1",
+      "mediaTypes": [
+        "image"
+      ],
+      "hasCustomCss": true,
+      "assetCount": 1,
+      "packagePath": "themes/vicy-city@1.0.0/theme.xtheme",
+      "previewPath": "themes/vicy-city@1.0.0/preview.png",
+      "previewPaths": [
+        "themes/vicy-city@1.0.0/preview.png",
+        "themes/vicy-city@1.0.0/preview-2.png"
+      ],
+      "packageUrl": "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/theme.xtheme",
+      "previewUrl": "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
+      "previewUrls": [
+        "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
+        "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview-2.png"
+      ]
+    }
+  ]
 }
