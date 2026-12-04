@@ -175,16 +175,16 @@ dark, neon, music
             (entry_dir / 'theme.xtheme').write_bytes(xtheme)
             (entry_dir / 'preview.png').write_bytes(png_bytes)
 
-            reg = build_registry(themes_dir, repo='BANSAFAn/theme-xmcl', branch='main')
+            reg = build_registry(themes_dir, repo='Voxelum/theme-xmcl', branch='main')
             self.assertEqual(len(reg['themes']), 1)
             self.assertEqual(
                 reg['themes'][0]['packageUrl'],
-                'https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vice-city@1.0.0/theme.xtheme',
+                'https://raw.githubusercontent.com/Voxelum/theme-xmcl/main/themes/vice-city@1.0.0/theme.xtheme',
             )
 
             meta['withdrawn'] = True
             (entry_dir / 'entry.json').write_text(json.dumps(meta), encoding='utf-8')
-            reg2 = build_registry(themes_dir, repo='BANSAFAn/theme-xmcl', branch='main')
+            reg2 = build_registry(themes_dir, repo='Voxelum/theme-xmcl', branch='main')
             self.assertEqual(reg2['themes'], [])
 
 

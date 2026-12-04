@@ -24,7 +24,7 @@ def read_regular_file(path, limit):
     return data
 
 
-def build_registry(themes_dir, repo='BANSAFAn/theme-xmcl', branch='main'):
+def build_registry(themes_dir, repo='Voxelum/theme-xmcl', branch='main'):
     require(themes_dir.is_dir() and not themes_dir.is_symlink(), 'invalid themes directory')
     raw_base = f'https://raw.githubusercontent.com/{repo}/{branch}'
     entries = []
@@ -92,7 +92,7 @@ def build_registry(themes_dir, repo='BANSAFAn/theme-xmcl', branch='main'):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--themes-dir', type=Path, default=Path(__file__).resolve().parents[1] / 'themes')
-    parser.add_argument('--repo', default='BANSAFAn/theme-xmcl')
+    parser.add_argument('--repo', default='Voxelum/theme-xmcl')
     parser.add_argument('--branch', default='main')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', action='store_true')
