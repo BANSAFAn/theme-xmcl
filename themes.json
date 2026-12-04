@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "repository": "Voxelum/theme-xmcl",
+  "repository": "BANSAFAn/theme-xmcl",
   "branch": "main",
   "themes": [
     {
@@ -28,11 +28,11 @@
         "themes/vicy-city@1.0.0/preview.png",
         "themes/vicy-city@1.0.0/preview-2.png"
       ],
-      "packageUrl": "https://raw.githubusercontent.com/Voxelum/theme-xmcl/main/themes/vicy-city@1.0.0/theme.xtheme",
-      "previewUrl": "https://raw.githubusercontent.com/Voxelum/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
+      "packageUrl": "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/theme.xtheme",
+      "previewUrl": "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
       "previewUrls": [
-        "https://raw.githubusercontent.com/Voxelum/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
-        "https://raw.githubusercontent.com/Voxelum/theme-xmcl/main/themes/vicy-city@1.0.0/preview-2.png"
+        "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview.png",
+        "https://raw.githubusercontent.com/BANSAFAn/theme-xmcl/main/themes/vicy-city@1.0.0/preview-2.png"
       ]
     }
   ]
